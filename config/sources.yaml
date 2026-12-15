@@ -96,9 +96,16 @@ bis:  # quarterly bulk CSVs from data.bis.org
   WS_SPP:        {lag_months: 6, group: housing}
 
 jst:      # annual panel, 18 countries since 1870, includes crisis dates
+  # Download link carries changing ids/timestamps: scrape the page for the file name.
+  page: https://www.macrohistory.net/database/
+  file_pattern: 'JSTdatasetR\d+\.xlsx'   # release R6 as of 2026-12
   lag_months: 12
   group: macrohistory
 
 shiller:  # monthly S&P price, earnings, CAPE since 1871
+  # Moved from econ.yale.edu to shillerdata.com; file is hosted on img1.wsimg.com
+  # under a changing blob path, so scrape the page for the link.
+  page: https://shillerdata.com/
+  file_pattern: 'ie_data\.xls'
   lag_months: 1
   group: valuation
