@@ -1,0 +1,23 @@
+# Transforms per series, applied point-in-time in Phase 3.
+# Allowed transforms: level, diff_<n>m, yoy, log_yoy, zscore_expanding, pct_rank_expanding,
+#                     inversion_months, drawdown, trend_gap_expanding
+min_history_months: 60   # expanding windows need this much history before emitting a value
+
+default: [level, zscore_expanding]
+
+series:
+  T10Y3M: [level, inversion_months, zscore_expanding]
+  T10Y2Y: [level, inversion_months]
+  BAA10Y: [level, diff_6m, zscore_expanding]
+  BAMLH0A0HYM2: [level, diff_6m]
+  NFCI: [level, diff_3m]
+  STLFSI4: [level, pct_rank_expanding]
+  SAHMREALTIME: [level]
+  UNRATE: [diff_6m]
+  ICSA: [log_yoy]
+  CPIAUCSL: [log_yoy]
+  DCOILWTICO: [log_yoy]
+  "^GSPC": [log_yoy, drawdown, trend_gap_expanding]
+  shiller_cape: [level, zscore_expanding]
+  oecd_cli: [level, diff_6m]
+  bis_credit_gap: [level]

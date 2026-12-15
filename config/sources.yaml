@@ -1,0 +1,104 @@
+# Data sources, series IDs and publication lags.
+#
+# Point-in-time rule: a value for observation period P (stamped at P's month-end)
+# becomes usable at   available_date = month_end(P) + lag_months  (+ lag_days, then
+# rolled forward to the next month-end). Lags are conservative: when in doubt, longer.
+# Where ALFRED vintages exist (alfred: true) Phase 3 uses the real first-release dates
+# instead of the fixed lag.
+
+countries:  # Jorda-Schularick-Taylor 18-country panel (ISO3)
+  [AUS, BEL, CAN, CHE, DEU, DNK, ESP, FIN, FRA, GBR, IRL, ITA, JPN, NLD, NOR, PRT, SWE, USA]
+
+fred:
+  # --- yield curve and rates (market data, no revisions) ---
+  T10Y3M:       {freq: D, agg: last, lag_months: 0, group: yield_curve}
+  T10Y2Y:       {freq: D, agg: last, lag_months: 0, group: yield_curve}
+  DGS10:        {freq: D, agg: last, lag_months: 0, group: rates}
+  DGS2:         {freq: D, agg: last, lag_months: 0, group: rates}
+  TB3MS:        {freq: M, agg: last, lag_months: 0, group: rates}
+  GS10:         {freq: M, agg: last, lag_months: 0, group: rates}
+  FEDFUNDS:     {freq: M, agg: last, lag_months: 0, group: rates}
+  MORTGAGE30US: {freq: W, agg: last, lag_months: 0, group: rates}
+  # --- credit spreads ---
+  BAA10Y:       {freq: D, agg: last, lag_months: 0, group: credit_spreads}
+  BAA:          {freq: M, agg: last, lag_months: 0, group: credit_spreads}
+  AAA:          {freq: M, agg: last, lag_months: 0, group: credit_spreads}
+  BAMLH0A0HYM2: {freq: D, agg: last, lag_months: 0, group: credit_spreads}
+  # --- financial conditions ---
+  NFCI:         {freq: W, agg: last, lag_months: 0, lag_days: 5, group: fin_conditions}
+  ANFCI:        {freq: W, agg: last, lag_months: 0, lag_days: 5, group: fin_conditions}
+  STLFSI4:      {freq: W, agg: last, lag_months: 0, lag_days: 5, group: fin_conditions}
+  VIXCLS:       {freq: D, agg: last, lag_months: 0, group: fin_conditions}
+  # --- labour market (revised series -> ALFRED) ---
+  UNRATE:       {freq: M, agg: last, lag_months: 1, alfred: true, group: labour}
+  SAHMREALTIME: {freq: M, agg: last, lag_months: 1, group: labour}  # already real-time by construction
+  PAYEMS:       {freq: M, agg: last, lag_months: 1, alfred: true, group: labour}
+  ICSA:         {freq: W, agg: mean, lag_months: 0, lag_days: 5, alfred: true, group: labour}
+  AWHMAN:       {freq: M, agg: last, lag_months: 1, alfred: true, group: labour}
+  # --- activity / leading ---
+  INDPRO:       {freq: M, agg: last, lag_months: 1, alfred: true, group: activity}
+  GDPC1:        {freq: Q, agg: last, lag_months: 1, alfred: true, group: activity}
+  HOUST:        {freq: M, agg: last, lag_months: 1, alfred: true, group: activity}
+  PERMIT:       {freq: M, agg: last, lag_months: 1, alfred: true, group: activity}
+  RSAFS:        {freq: M, agg: last, lag_months: 1, alfred: true, group: activity}
+  NEWORDER:     {freq: M, agg: last, lag_months: 2, alfred: true, group: activity}
+  UMCSENT:      {freq: M, agg: last, lag_months: 1, group: activity}
+  CPIAUCSL:     {freq: M, agg: last, lag_months: 1, alfred: true, group: prices}
+  # --- credit and leverage ---
+  M2SL:         {freq: M, agg: last, lag_months: 1, alfred: true, group: credit}
+  BUSLOANS:     {freq: M, agg: last, lag_months: 1, alfred: true, group: credit}
+  TOTALSL:      {freq: M, agg: last, lag_months: 2, alfred: true, group: credit}
+  DRTSCILM:     {freq: Q, agg: last, lag_months: 2, group: credit}   # SLOOS tightening
+  TDSP:         {freq: Q, agg: last, lag_months: 4, alfred: true, group: credit}
+  CSUSHPINSA:   {freq: M, agg: last, lag_months: 2, group: housing}
+  # --- external / commodities ---
+  DTWEXBGS:     {freq: D, agg: last, lag_months: 0, group: external}
+  DCOILWTICO:   {freq: D, agg: last, lag_months: 0, group: commodities}
+  PCOPPUSDM:    {freq: M, agg: mean, lag_months: 1, group: commodities}
+  # --- equity ---
+  SP500:        {freq: D, agg: last, lag_months: 0, group: equity}  # FRED keeps only ~10y; long history from Shiller/yfinance
+  # --- targets only (never used as features: NBER dates are announced months later) ---
+  USREC:        {freq: M, agg: last, lag_months: 12, role: target, group: targets}
+  USRECM:       {freq: M, agg: last, lag_months: 12, role: target, group: targets}
+
+yfinance:
+  "^GSPC":    {agg: last, lag_months: 0, group: equity}
+  "^VIX":     {agg: last, lag_months: 0, group: fin_conditions}
+  "^VIX3M":   {agg: last, lag_months: 0, group: fin_conditions}
+  "DX-Y.NYB": {agg: last, lag_months: 0, group: external}
+  "CL=F":     {agg: last, lag_months: 0, group: commodities}
+  "GC=F":     {agg: last, lag_months: 0, group: commodities}
+  "HG=F":     {agg: last, lag_months: 0, group: commodities}
+  "^FTSE":    {agg: last, lag_months: 0, group: equity}
+  "^GDAXI":   {agg: last, lag_months: 0, group: equity}
+  "^N225":    {agg: last, lag_months: 0, group: equity}
+  "URTH":     {agg: last, lag_months: 0, group: equity}  # MSCI World ETF, from 2012
+
+worldbank:  # annual; WDI publishes year Y around mid Y+1
+  NY.GDP.MKTP.KD.ZG: {lag_months: 9, group: activity}
+  BN.CAB.XOKA.GD.ZS: {lag_months: 9, group: external}
+  FI.RES.TOTL.MO:    {lag_months: 9, group: external}
+  FS.AST.PRVT.GD.ZS: {lag_months: 9, group: credit}
+  GC.DOD.TOTL.GD.ZS: {lag_months: 9, group: credit}
+
+oecd:
+  cli:
+    dataflow: "OECD.SDD.STES,DSD_STES@DF_CLI"
+    measure: LI          # composite leading indicator, amplitude adjusted
+    freq: M
+    lag_months: 1
+    group: leading
+
+bis:  # quarterly bulk CSVs from data.bis.org
+  WS_CREDIT_GAP: {lag_months: 6, group: credit}
+  WS_TC:         {lag_months: 6, group: credit}
+  WS_DSR:        {lag_months: 6, group: credit}
+  WS_SPP:        {lag_months: 6, group: housing}
+
+jst:      # annual panel, 18 countries since 1870, includes crisis dates
+  lag_months: 12
+  group: macrohistory
+
+shiller:  # monthly S&P price, earnings, CAPE since 1871
+  lag_months: 1
+  group: valuation

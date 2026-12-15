@@ -1,0 +1,26 @@
+# Target definitions. A label is 1 if the event STARTS within the next H months.
+# Months already inside an event are excluded from training (label = NaN).
+horizons: [6, 12]
+
+targets:
+  equity_crash:
+    source: {shiller: price, yfinance: "^GSPC"}
+    drawdown_threshold: 0.20      # >= 20% below prior running peak
+    onset: first_breach_after_new_peak
+  us_recession:
+    source: {fred: USREC}
+    onset: first_recession_month   # matches NBER peak+1
+  banking_crisis:
+    source: {jst: crisisJST}
+    panel: true
+    frequency: A
+  currency_crisis:
+    depreciation_threshold: 0.30   # vs USD over 12 months
+    acceleration_threshold: 0.10   # vs previous 12-month depreciation (Frankel-Rose)
+    panel: true
+  stress_regime:
+    optional: true
+    source: {fred: STLFSI4}
+    percentile: 0.90               # expanding-window percentile only
+
+holdout_start: "2015-01-31"        # sealed; see experiments/holdout_log.md
