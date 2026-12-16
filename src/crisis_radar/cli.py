@@ -60,8 +60,16 @@ def fetch(
 
 @app.command()
 def build() -> None:
-    """Build the point-in-time feature matrix into data/processed/."""
-    _not_yet(3)
+    """Build targets (Phase 2) into data/processed/ and the event report into reports/."""
+    from crisis_radar import config
+    from crisis_radar.store import RawStore
+    from crisis_radar.targets import build as targets
+
+    ts = targets.build(RawStore.default(), config.load("targets"))
+    paths = targets.write(ts, config.data_dir() / "processed", config.PROJECT_ROOT / "reports")
+    typer.echo(targets.summary(ts).to_string())
+    for p in paths:
+        typer.echo(f"wrote {p}")
 
 
 @app.command()

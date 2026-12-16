@@ -40,6 +40,9 @@ def main() -> None:
     for sid in ("NFCI", "UNRATE", "GDPC1"):
         save(f"fred_{sid}.csv", trim_lines(http.get(CSV_URL, params={"id": sid}), 25, 3))
 
+    # Full USREC history: the recession labels are checked against NBER dates.
+    save("fred_USREC.csv", http.get(CSV_URL, params={"id": "USREC"}))
+
     wb = "NY.GDP.MKTP.KD.ZG"
     raw = zipfile.ZipFile(
         io.BytesIO(http.get(WB_BULK.format(indicator=wb), params={"downloadformat": "csv"}))
@@ -80,7 +83,7 @@ def main() -> None:
         "\n".join(ln for ln in page.splitlines() if "/app/download/" in ln).encode(),
     )
     xurl = http.find_link(page, cfg["jst"]["file_pattern"], cfg["jst"]["page"])
-    jst = pd.read_excel(io.BytesIO(http.get(xurl)))
+    jst = pd.read_excel(io.BytesIO(http.get(xurl)), engine="calamine")
     sub = pd.concat([jst[jst.iso == "USA"].head(5), jst[jst.iso == "GBR"].tail(5)])
     buf = io.BytesIO()
     sub.to_excel(buf, index=False)
@@ -104,6 +107,12 @@ def main() -> None:
 
     hist = markets.yf_history("^GSPC")
     save("yfinance_GSPC.csv", pd.concat([hist.head(5), hist.tail(5)]).to_csv().encode())
+    # Daily closes 1985-2023 for the equity-crash checks (1987, 2000-02, 2007-09, 2020, 2022).
+    closes = markets.normalize(hist)[["observation_date", "close"]]
+    closes = closes[closes["observation_date"].between("1985-01-01", "2023-12-31")]
+    buf = io.BytesIO()
+    closes.to_parquet(buf, index=False)
+    save("yfinance_GSPC_close_1985_2023.parquet", buf.getvalue())
 
 
 if __name__ == "__main__":

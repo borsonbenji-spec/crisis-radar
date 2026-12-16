@@ -1,26 +1,52 @@
-# Target definitions. A label is 1 if the event STARTS within the next H months.
-# Months already inside an event are excluded from training (label = NaN).
+# Target definitions. A label at date t is 1 if an event STARTS in (t, t+H],
+# 0 if none starts and the whole window is observed, and missing (NaN) when
+#   - t is inside an event (onset month/year included): not rewarded for "predicting"
+#     a crisis that is already under way, or
+#   - the window runs past the end of the data and no onset was seen in it.
+# Horizons are in months. Annual panels use whole years (12 -> next year).
 horizons: [6, 12]
 
 targets:
   equity_crash:
-    source: {shiller: price, yfinance: "^GSPC"}
-    drawdown_threshold: 0.20      # >= 20% below prior running peak
-    onset: first_breach_after_new_peak
+    description: S&P 500 bear market (>= 20% peak-to-trough on daily closes)
+    source: {yfinance: "^GSPC", column: close}   # daily since 1928 (S&P 90 before 1957)
+    drawdown_threshold: 0.20     # decline from running peak that makes a bear market
+    rally_threshold: 0.20        # rise from the trough that ends it
+    min_bull_months: 4           # rallies shorter than this merge two bears into one
+                                 # (keeps 2000-02 and 2007-09 as single episodes)
+    onset: peak                  # 'peak': the decline starts at the peak (early warning)
+                                 # 'breach': the day the 20% line is crossed
+
   us_recession:
+    description: NBER recession (first month after the business-cycle peak)
     source: {fred: USREC}
-    onset: first_recession_month   # matches NBER peak+1
+    provisional_months: 12       # NBER dates peaks 4-21 months late, so the most recent
+                                 # months of USREC are treated as not yet known
+
+  stress_regime:
+    description: St. Louis Fed stress index above its expanding 90th percentile
+    optional: true
+    source: {fred: STLFSI4}      # weekly since 1993-12; month value = last week
+    percentile: 0.90             # expanding window only, current month included
+    min_history_months: 60
+    merge_gap_months: 2          # a dip below for <= 2 months does not end the regime
+
   banking_crisis:
+    description: Systemic banking crisis start year (JST crisisJST)
     source: {jst: crisisJST}
     panel: true
     frequency: A
-  currency_crisis:
-    depreciation_threshold: 0.30   # vs USD over 12 months
-    acceleration_threshold: 0.10   # vs previous 12-month depreciation (Frankel-Rose)
-    panel: true
-  stress_regime:
-    optional: true
-    source: {fred: STLFSI4}
-    percentile: 0.90               # expanding-window percentile only
+    horizons: [12, 24]           # annual data: next year, next two years
+    exclude_years_after: 2       # onset year + 2 years count as in-crisis
 
-holdout_start: "2015-01-31"        # sealed; see experiments/holdout_log.md
+  currency_crisis:
+    description: Frankel-Rose currency crash on the annual USD rate (JST xrusd)
+    source: {jst: xrusd}         # local currency per USD; monthly IMF/FRED FX not fetched
+    panel: true
+    frequency: A
+    horizons: [12, 24]
+    depreciation_threshold: 0.30 # year-on-year rise in local currency per USD
+    acceleration_threshold: 0.10 # vs the previous year's depreciation
+    exclude_years_after: 2       # Frankel-Rose 3-year window: later hits are the same crisis
+
+holdout_start: "2015-01-31"      # sealed; see experiments/holdout_log.md
