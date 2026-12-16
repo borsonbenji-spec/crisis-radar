@@ -23,7 +23,7 @@ fred:
   BAA10Y:       {freq: D, agg: last, lag_months: 0, group: credit_spreads}
   BAA:          {freq: M, agg: last, lag_months: 0, group: credit_spreads}
   AAA:          {freq: M, agg: last, lag_months: 0, group: credit_spreads}
-  BAMLH0A0HYM2: {freq: D, agg: last, lag_months: 0, group: credit_spreads}
+  BAMLH0A0HYM2: {freq: D, agg: last, lag_months: 0, group: credit_spreads}  # FRED keeps only ~3y (ICE licence); long history via BAA10Y
   # --- financial conditions ---
   NFCI:         {freq: W, agg: last, lag_months: 0, lag_days: 5, group: fin_conditions}
   ANFCI:        {freq: W, agg: last, lag_months: 0, lag_days: 5, group: fin_conditions}
@@ -74,7 +74,7 @@ yfinance:
   "^N225":    {agg: last, lag_months: 0, group: equity}
   "URTH":     {agg: last, lag_months: 0, group: equity}  # MSCI World ETF, from 2012
 
-worldbank:  # annual; WDI publishes year Y around mid Y+1
+worldbank:  # annual, bulk CSV per indicator (JSON API mostly 502s); WDI publishes year Y around mid Y+1
   NY.GDP.MKTP.KD.ZG: {lag_months: 9, group: activity}
   BN.CAB.XOKA.GD.ZS: {lag_months: 9, group: external}
   FI.RES.TOTL.MO:    {lag_months: 9, group: external}
@@ -85,6 +85,7 @@ oecd:
   cli:
     dataflow: "OECD.SDD.STES,DSD_STES@DF_CLI"
     measure: LI          # composite leading indicator, amplitude adjusted
+    # Published for only 9 of the 18 countries (none for BEL CHE DNK FIN IRL NLD NOR PRT SWE).
     freq: M
     lag_months: 1
     group: leading
@@ -98,7 +99,8 @@ bis:  # quarterly bulk CSVs from data.bis.org
 jst:      # annual panel, 18 countries since 1870, includes crisis dates
   # Download link carries changing ids/timestamps: scrape the page for the file name.
   page: https://www.macrohistory.net/database/
-  file_pattern: 'JSTdatasetR\d+\.xlsx'   # release R6 as of 2026-12
+  file_pattern: 'JSTdatasetR\d+\.xlsx'   # release R6 as of 2026-12; data ends in 2020
+  # The download redirects to sfff5b3ac9317c4be.jimcontent.com (must be network-allowed).
   lag_months: 12
   group: macrohistory
 

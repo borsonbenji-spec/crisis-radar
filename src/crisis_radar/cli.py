@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Annotated
+
 import typer
 
 from crisis_radar import __version__
@@ -29,9 +31,31 @@ def main(
 
 
 @app.command()
-def fetch() -> None:
-    """Download raw series into data/raw/ (cached parquet)."""
-    _not_yet(1)
+def fetch(
+    source: Annotated[
+        list[str] | None, typer.Option("--source", "-s", help="Only these sources.")
+    ] = None,
+    refresh: Annotated[bool, typer.Option(help="Re-download even if cached.")] = False,
+) -> None:
+    """Download raw series into data/raw/ (cached parquet; cached files are skipped)."""
+    from crisis_radar import config
+    from crisis_radar.data import run as fetch_run
+    from crisis_radar.store import RawStore
+
+    store = RawStore.default()
+    cfg = config.load("sources")
+    results = fetch_run.run(cfg, store, sources=source or fetch_run.SOURCES, refresh=refresh)
+    for r in results:
+        line = f"{r.status:7} {r.source:10} {r.series_id:22} rows={r.rows}"
+        typer.echo(line + (f"  {r.error}" if r.error else ""))
+    failed = [r for r in results if r.status == "failed"]
+    cov = fetch_run.coverage(store, cfg["countries"])
+    typer.echo(
+        f"\n{len(results) - len(failed)}/{len(results)} series available, {len(failed)} failed; "
+        f"{cov['files']} cached files; {len(cov['countries'])} countries in country panels."
+    )
+    if failed:
+        raise typer.Exit(code=1)
 
 
 @app.command()
